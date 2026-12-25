@@ -48,7 +48,8 @@ Run tests and lint before calling a change done, and report the real output.
 
 ## Data
 - Never commit datasets or trained models. Trained models go in `data/internal/models/`.
-- Filter the expression table to `is_default_entry` before joining, or cell lines duplicate.
+- Expression and mutation matrices have one row per sequencing profile. Keep only
+  `IsDefaultEntryForModel == "Yes"` (strings, never `astype(bool)`) and index by `ModelID`.
 - Parse the `SYMBOL (entrez)` column format before matching genes across files.
 - The data is CC BY 4.0 and the code is MIT. Keep them separate; see `DATA_LICENSE.md`, and
   keep its attribution, changes statement and disclaimers accurate when the analysis changes.

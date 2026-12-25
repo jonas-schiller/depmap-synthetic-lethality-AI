@@ -1,16 +1,19 @@
 """Read the DepMap tables.
 
-The column layout of each file is confirmed against the real files by
-`scripts/inspect_data.py`; adjust these loaders if a file differs.
+The column layout was confirmed against the DepMap Public 26Q3 files on 2026-12-25
+with `scripts/inspect_data.py`. CRISPRGeneEffect, CRISPRConfounders and SubtypeMatrix
+are indexed by ModelID; the expression and mutation matrices are not.
 """
 
 import re
+from pathlib import Path
 
 import pandas as pd
 
 from depmap_synthetic_lethality_ai import paths
 
-GENE_COLUMN = re.compile(r"^(?P<symbol>[^ ]+) \((?P<entrez>\d+)\)$")
+# The id is usually an Entrez number, but DepMap also writes "(Unknown)" for some genes.
+GENE_COLUMN = re.compile(r"^(?P<symbol>[^ ]+) \((?P<entrez>[^)]+)\)$")
 
 
 def parse_gene_column(column: str) -> str:
@@ -36,24 +39,57 @@ def load_gene_effect() -> pd.DataFrame:
     return read_gene_matrix(paths.GENE_EFFECT)
 
 
-def load_mutations() -> pd.DataFrame:
-    """Damaging mutation calls per gene (0, 1 or 2)."""
-    return read_gene_matrix(paths.MUTATIONS)
+def load_mutations(default_entries_only: bool = True) -> pd.DataFrame:
+    """Damaging mutation calls per gene (0, 1 or 2), one row per cell line."""
+    return read_profile_matrix(paths.MUTATIONS, default_entries_only)
+
+
+PROFILE_METADATA_COLUMNS = (
+    "SequencingID",
+    "ModelConditionID",
+    "ModelID",
+    "IsDefaultEntryForModel",
+    "IsDefaultEntryForMC",
+)
+
+
+def read_profile_matrix(path, default_entries_only: bool = True) -> pd.DataFrame:
+    """Read an omics matrix that is indexed by sequencing profile, not by cell line.
+
+    These files have one row per sequencing profile, so a cell line can appear
+    several times. `IsDefaultEntryForModel` holds the strings "Yes"/"No", and is
+    compared as such: `astype(bool)` would call every non-empty string True and
+    silently keep every row.
+    """
+    frame = pd.read_csv(paths.require(path), index_col=0)
+    if default_entries_only:
+        if "IsDefaultEntryForModel" not in frame.columns:
+            raise KeyError(
+                f"{Path(path).name} has no IsDefaultEntryForModel column; "
+                "check the release layout before joining it to other tables."
+            )
+        frame = frame[frame["IsDefaultEntryForModel"] == "Yes"]
+    frame = frame.set_index("ModelID")
+    duplicates = frame.index[frame.index.duplicated()]
+    if len(duplicates):
+        raise ValueError(
+            f"{Path(path).name} has {len(duplicates)} repeated cell lines after filtering, "
+            f"for example {list(duplicates[:3])}. Joining it would duplicate those lines."
+        )
+    frame = frame.drop(columns=[c for c in PROFILE_METADATA_COLUMNS if c in frame.columns])
+    unexpected = [c for c in frame.columns if not GENE_COLUMN.match(c)]
+    if unexpected:
+        raise ValueError(
+            f"{Path(path).name} has columns that are neither genes nor known metadata: "
+            f"{unexpected[:5]}. Add them to PROFILE_METADATA_COLUMNS if they belong there."
+        )
+    frame.columns = [parse_gene_column(c) for c in frame.columns]
+    return frame
 
 
 def load_expression(default_entries_only: bool = True) -> pd.DataFrame:
-    """Log-TPM expression.
-
-    DepMap can list several profiles per cell line. Only the default entry may
-    be joined to the other tables, otherwise a line appears more than once.
-    """
-    frame = pd.read_csv(paths.require(paths.EXPRESSION), index_col=0)
-    if default_entries_only and "is_default_entry" in frame.columns:
-        frame = frame[frame["is_default_entry"].astype(bool)]
-        frame = frame.drop(columns="is_default_entry")
-    frame.index.name = "ModelID"
-    frame.columns = [parse_gene_column(c) for c in frame.columns]
-    return frame
+    """Log-TPM expression, one row per cell line."""
+    return read_profile_matrix(paths.EXPRESSION, default_entries_only)
 
 
 def load_model_metadata() -> pd.DataFrame:

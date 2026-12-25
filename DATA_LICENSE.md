@@ -15,9 +15,13 @@ No DepMap data files are included in this repository; they are downloaded into
 TODO before relying on this: open the
 [All Data Downloads page](https://depmap.org/portal/data_page/?tab=allData) and
 copy the exact per-dataset citation strings and the release's figshare DOI from
-the citation dropdown, then pin them here. An attempt to read those pages
-automatically was refused by a bot check, so the DOI is deliberately not stated
-rather than guessed. The 26Q3 release integrates 150 next-generation models
+the citation dropdown, then pin them here.
+
+The DOI is deliberately absent rather than guessed. Two attempts to source it
+failed: reading the portal automatically was refused by a bot check, and the
+`README.txt` shipped with the 26Q3 download was searched on 2026-12-25 and
+contains no citation, licence, DOI or disclaimer text at all (only pipeline
+descriptions and field definitions). The portal is therefore the only source. The 26Q3 release integrates 150 next-generation models
 described in Neiswiender, Maffa, Brenan et al.; cite that paper as well if the
 analysis relies on those cell lines.
 
