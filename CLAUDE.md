@@ -26,10 +26,9 @@ driving each, not a high aggregate score.
 ## Structure
 - `data/external/`: downloaded public data, never edited. Not committed.
 - `data/internal/`: data made by our code; trained models go in `data/internal/models/`. Not committed.
-- `scripts/`: numbered cell scripts in the `# %%` format, run chunk by chunk in VS Code or
-  top to bottom as plain scripts. They call reusable functions from
-  `src/depmap_synthetic_lethality_ai/`. New analysis steps go here as `NN_name.py`, and logic
-  worth testing moves into the package.
+- `scripts/`: numbered Jupyter notebooks (`NN_name.ipynb`), run cell by cell. They call
+  reusable functions from `src/depmap_synthetic_lethality_ai/`; logic worth testing moves into
+  the package, so notebooks stay thin and the tests stay meaningful.
 - `plots/`: figures made by scripts. Committed, so keep files small.
 - Data flows one way: external -> scripts -> internal -> plots.
 
@@ -37,8 +36,10 @@ driving each, not a high aggregate score.
 - Set up: `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"`
 - Test: `.venv/bin/pytest`
 - Lint: `.venv/bin/ruff check .`
-- Inspect the files: `.venv/bin/python scripts/01_inspect_data.py`
-- Baselines: `.venv/bin/python scripts/02_baseline.py`
+- Notebooks: open `scripts/01_inspect_data.ipynb` or `scripts/02_baseline.ipynb` in VS Code
+  and pick the `.venv` kernel.
+- Run a notebook headlessly (needs `JUPYTER_DATA_DIR` set to a writable path in this sandbox):
+  `.venv/bin/jupytext --to py:percent --output - scripts/02_baseline.ipynb | .venv/bin/python -`
 
 Run tests and lint before calling a change done, and report the real output.
 

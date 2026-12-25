@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 dependencies = ["pandas", "scikit-learn"]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff", "ipykernel", "jupytext"]
+dev = ["pytest", "ruff", "ipykernel", "jupytext", "nbclient"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -20,8 +20,3 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
-
-[tool.ruff.lint.per-file-ignores]
-# Cell scripts end cells with a bare expression so the value is displayed,
-# and import below markdown cells, both of which are normal in notebooks.
-"scripts/*.py" = ["B018", "E402"]

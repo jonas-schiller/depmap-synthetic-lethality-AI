@@ -35,13 +35,16 @@ python3 -m venv .venv
 
 ## Use
 
-The scripts are in the `# %%` cell format: open one in VS Code and press Shift+Enter to run
-a chunk at a time, or run it top to bottom as a plain script.
+The analysis lives in notebooks, run cell by cell. Open one in VS Code and choose the `.venv`
+kernel:
+
+- `scripts/01_inspect_data.ipynb` — what is in the downloaded files
+- `scripts/02_baseline.ipynb` — the lineage and subtype baselines
+
+The tests cover the package and run without the data:
 
 ```bash
-.venv/bin/python scripts/01_inspect_data.py   # check what was downloaded
-.venv/bin/python scripts/02_baseline.py       # lineage and subtype baselines
-.venv/bin/pytest                           # tests (run without the data)
+.venv/bin/pytest
 ```
 
 ## Structure
@@ -50,7 +53,7 @@ a chunk at a time, or run it top to bottom as a plain script.
 |---|---|---|
 | `data/external/` | Downloaded public data, never edited | No |
 | `data/internal/` | Data made by our code, and trained models in `models/` | No |
-| `scripts/` | Steps to run | Yes |
+| `scripts/` | Notebooks, one per analysis step | Yes |
 | `src/depmap_synthetic_lethality_ai/` | Reusable functions | Yes |
 | `plots/` | Figures | Yes |
 | `tests/` | Automated checks | Yes |
