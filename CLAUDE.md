@@ -26,7 +26,10 @@ driving each, not a high aggregate score.
 ## Structure
 - `data/external/`: downloaded public data, never edited. Not committed.
 - `data/internal/`: data made by our code; trained models go in `data/internal/models/`. Not committed.
-- `scripts/`: short steps to run. They call reusable functions from `src/depmap_synthetic_lethality_ai/`.
+- `scripts/`: numbered cell scripts in the `# %%` format, run chunk by chunk in VS Code or
+  top to bottom as plain scripts. They call reusable functions from
+  `src/depmap_synthetic_lethality_ai/`. New analysis steps go here as `NN_name.py`, and logic
+  worth testing moves into the package.
 - `plots/`: figures made by scripts. Committed, so keep files small.
 - Data flows one way: external -> scripts -> internal -> plots.
 
@@ -34,8 +37,8 @@ driving each, not a high aggregate score.
 - Set up: `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"`
 - Test: `.venv/bin/pytest`
 - Lint: `.venv/bin/ruff check .`
-- Inspect the downloaded files: `.venv/bin/python scripts/inspect_data.py`
-- Baselines: `.venv/bin/python scripts/baseline.py`
+- Inspect the files: `.venv/bin/python scripts/01_inspect_data.py`
+- Baselines: `.venv/bin/python scripts/02_baseline.py`
 
 Run tests and lint before calling a change done, and report the real output.
 

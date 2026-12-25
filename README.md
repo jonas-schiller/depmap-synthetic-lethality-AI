@@ -35,9 +35,12 @@ python3 -m venv .venv
 
 ## Use
 
+The scripts are in the `# %%` cell format: open one in VS Code and press Shift+Enter to run
+a chunk at a time, or run it top to bottom as a plain script.
+
 ```bash
-.venv/bin/python scripts/inspect_data.py   # check what was downloaded
-.venv/bin/python scripts/baseline.py       # lineage and subtype baselines
+.venv/bin/python scripts/01_inspect_data.py   # check what was downloaded
+.venv/bin/python scripts/02_baseline.py       # lineage and subtype baselines
 .venv/bin/pytest                           # tests (run without the data)
 ```
 
