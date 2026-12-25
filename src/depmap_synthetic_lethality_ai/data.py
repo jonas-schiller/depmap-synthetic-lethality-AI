@@ -1,8 +1,10 @@
-"""Read the DepMap tables.
+"""The two DepMap reads that are easy to get silently wrong.
 
-The column layout was confirmed against the DepMap Public 26Q3 files on 2026-12-25
-with `scripts/inspect_data.py`. CRISPRGeneEffect, CRISPRConfounders and SubtypeMatrix
-are indexed by ModelID; the expression and mutation matrices are not.
+Everything else (`Model.csv`, `CRISPRConfounders.csv`, `SubtypeMatrix.csv`) is a
+plain `pd.read_csv(..., index_col=0)` and belongs in the notebook that uses it.
+
+Confirmed against the DepMap Public 26Q3 files on 2026-12-25: CRISPRGeneEffect is
+indexed by ModelID, the expression and mutation matrices are not.
 """
 
 import re
@@ -15,6 +17,14 @@ from depmap_synthetic_lethality_ai import paths
 # The id is usually an Entrez number, but DepMap also writes "(Unknown)" for some genes.
 GENE_COLUMN = re.compile(r"^(?P<symbol>[^ ]+) \((?P<entrez>[^)]+)\)$")
 
+PROFILE_METADATA_COLUMNS = (
+    "SequencingID",
+    "ModelConditionID",
+    "ModelID",
+    "IsDefaultEntryForModel",
+    "IsDefaultEntryForMC",
+)
+
 
 def parse_gene_column(column: str) -> str:
     """Turn DepMap's 'SYMBOL (entrez)' column name into the bare symbol.
@@ -26,31 +36,12 @@ def parse_gene_column(column: str) -> str:
     return match.group("symbol") if match else column
 
 
-def read_gene_matrix(path, index_name: str = "ModelID") -> pd.DataFrame:
-    """Read a wide cell-line x gene matrix and rename gene columns to symbols."""
-    frame = pd.read_csv(paths.require(path), index_col=0)
-    frame.index.name = index_name
+def load_gene_effect() -> pd.DataFrame:
+    """CRISPR gene effect, cell lines x genes. Lower means the knockout hurt more."""
+    frame = pd.read_csv(paths.require(paths.GENE_EFFECT), index_col=0)
+    frame.index.name = "ModelID"
     frame.columns = [parse_gene_column(c) for c in frame.columns]
     return frame
-
-
-def load_gene_effect() -> pd.DataFrame:
-    """CRISPR gene effect: lower means the knockout hurt the cell line more."""
-    return read_gene_matrix(paths.GENE_EFFECT)
-
-
-def load_mutations(default_entries_only: bool = True) -> pd.DataFrame:
-    """Damaging mutation calls per gene (0, 1 or 2), one row per cell line."""
-    return read_profile_matrix(paths.MUTATIONS, default_entries_only)
-
-
-PROFILE_METADATA_COLUMNS = (
-    "SequencingID",
-    "ModelConditionID",
-    "ModelID",
-    "IsDefaultEntryForModel",
-    "IsDefaultEntryForMC",
-)
 
 
 def read_profile_matrix(path, default_entries_only: bool = True) -> pd.DataFrame:
@@ -92,27 +83,6 @@ def load_expression(default_entries_only: bool = True) -> pd.DataFrame:
     return read_profile_matrix(paths.EXPRESSION, default_entries_only)
 
 
-def load_model_metadata() -> pd.DataFrame:
-    """Cell line metadata, including OncotreeLineage."""
-    return pd.read_csv(paths.require(paths.MODEL_METADATA), index_col="ModelID")
-
-
-def load_common_essentials() -> list[str]:
-    """Genes essential in every cell line. These are excluded from the targets."""
-    frame = pd.read_csv(paths.require(paths.COMMON_ESSENTIALS))
-    return [parse_gene_column(g) for g in frame.iloc[:, 0]]
-
-
-def load_confounders() -> pd.DataFrame:
-    """Screen quality, library and growth pattern, for checking what a model learnt."""
-    return pd.read_csv(paths.require(paths.CONFOUNDERS), index_col=0)
-
-
-def load_subtypes() -> pd.DataFrame:
-    """One-hot subtype membership per cell line."""
-    return pd.read_csv(paths.require(paths.SUBTYPES), index_col=0)
-
-
-def drop_common_essentials(gene_effect: pd.DataFrame, essentials: list[str]) -> pd.DataFrame:
-    """Remove always-essential genes: they are predictable and uninformative."""
-    return gene_effect.drop(columns=[g for g in essentials if g in gene_effect.columns])
+def load_mutations(default_entries_only: bool = True) -> pd.DataFrame:
+    """Damaging mutation calls per gene (0, 1 or 2), one row per cell line."""
+    return read_profile_matrix(paths.MUTATIONS, default_entries_only)

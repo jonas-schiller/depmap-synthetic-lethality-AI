@@ -2,6 +2,9 @@
 
 A model is only interesting if it beats these, because dependency is largely
 determined by tissue of origin.
+
+The lineage grouping is just `metadata["OncotreeLineage"]` and stays in the
+notebook. Only what can go wrong unnoticed lives here.
 """
 
 import pandas as pd
@@ -22,13 +25,14 @@ def group_mean_baseline(
     return predictions.fillna(overall)
 
 
-def lineage_of(model_metadata: pd.DataFrame) -> pd.Series:
-    """Tissue of origin per cell line, the weaker of the two baselines."""
-    return model_metadata["OncotreeLineage"]
-
-
 def subtype_of(subtypes: pd.DataFrame) -> pd.Series:
-    """Finest subtype per cell line from the one-hot matrix, a stronger baseline."""
+    """Finest subtype per cell line from the one-hot matrix.
+
+    Known problem: joining every subtype a line belongs to gives ~854 groups for
+    ~1100 training lines, so most group means rest on a single line and this
+    scores worse than lineage. Needs a minimum group size or a coarser level of
+    the DepMap subtype tree.
+    """
     return subtypes.astype(bool).apply(
         lambda row: "|".join(sorted(subtypes.columns[row])) or "none", axis=1
     )
