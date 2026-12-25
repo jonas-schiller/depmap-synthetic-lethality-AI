@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+.env
+.env.*
+
+# Datasets and trained models are re-created by code, not committed
+data/**
+!data/**/
+!data/**/.gitkeep
+.claude/settings.local.json
