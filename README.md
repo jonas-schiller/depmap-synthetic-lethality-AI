@@ -18,7 +18,7 @@ learnt no biology can still show an impressive pooled correlation. This project 
 built around defeating its own baseline:
 
 1. Drop inferred common essential genes from the targets.
-2. Baseline: mean dependency within the line's lineage, then within its subtype.
+2. Baseline: mean dependency within the line's lineage (finer groupings were measured and score worse).
 3. Train on expression and mutations, holding out **whole cell lines**.
 4. Report **per-gene** improvement over the baseline. Most genes will not improve.
 5. Regress improving genes against `CRISPRConfounders` to rule out screen quality, library and
@@ -39,7 +39,7 @@ The analysis lives in notebooks, run cell by cell. Open one in VS Code and choos
 kernel:
 
 - `scripts/01_inspect_data.ipynb` — what is in the downloaded files
-- `scripts/02_baseline.ipynb` — the lineage and subtype baselines
+- `scripts/02_baseline.ipynb` — the lineage baseline, and why finer groupings lose
 
 The tests cover the package and run without the data:
 

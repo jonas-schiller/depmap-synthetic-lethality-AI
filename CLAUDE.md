@@ -8,7 +8,10 @@ from that line's molecular profile alone (expression, damaging mutations). Data:
 The point is to beat the project's own baseline, because the obvious signal swamps the
 interesting one:
 1. Common essential genes are dropped from the targets; they are trivially predictable.
-2. The baseline is the mean dependency within the line's lineage, then within its subtype.
+2. The baseline is the mean dependency within the line's `OncotreeLineage`. Finer groupings
+   (primary disease, Oncotree subtype, subtype matrix with a minimum group size) were all
+   measured and score worse; do not reintroduce them as baselines. Subtype membership is a
+   feature, not a grouping.
 3. Success is **per-gene improvement over that baseline**, never a correlation pooled across
    genes. Most genes will not improve, and saying so is the honest result.
 4. Genes that improve are regressed against `CRISPRConfounders` (screen quality, library,

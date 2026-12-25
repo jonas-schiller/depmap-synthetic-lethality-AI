@@ -1,10 +1,21 @@
-"""Baselines that use no molecular data, only which group a cell line belongs to.
+"""The baseline a real model has to beat: mean dependency within the cell line's lineage.
 
-A model is only interesting if it beats these, because dependency is largely
-determined by tissue of origin.
+No molecular data is used. Dependency is largely determined by tissue of origin,
+so this bar is high.
 
-The lineage grouping is just `metadata["OncotreeLineage"]` and stays in the
-notebook. Only what can go wrong unnoticed lives here.
+Lineage is `metadata["OncotreeLineage"]` and stays in the notebook; only the
+group-mean logic lives here. Finer groupings were measured on held-out lines on
+2026-12-25 and all scored worse, because fewer lines per group costs more
+variance than the finer biology gains:
+
+    lineage (30 groups)          median per-gene r 0.085
+    primary disease (86)                           0.068
+    oncotree subtype (171)                         0.064
+    smallest subtype >= 20 lines (100)             0.063
+    all subtype labels joined (705)                0.040
+
+Subtype membership is better used as model features (TP53_LoF, KRAS, ...) than
+as groups for a baseline mean.
 """
 
 import pandas as pd
@@ -23,16 +34,3 @@ def group_mean_baseline(
     predictions = group_means.reindex(groups_test.values)
     predictions.index = groups_test.index
     return predictions.fillna(overall)
-
-
-def subtype_of(subtypes: pd.DataFrame) -> pd.Series:
-    """Finest subtype per cell line from the one-hot matrix.
-
-    Known problem: joining every subtype a line belongs to gives ~854 groups for
-    ~1100 training lines, so most group means rest on a single line and this
-    scores worse than lineage. Needs a minimum group size or a coarser level of
-    the DepMap subtype tree.
-    """
-    return subtypes.astype(bool).apply(
-        lambda row: "|".join(sorted(subtypes.columns[row])) or "none", axis=1
-    )

@@ -1,6 +1,6 @@
 import pandas as pd
 
-from depmap_synthetic_lethality_ai.baseline import group_mean_baseline, subtype_of
+from depmap_synthetic_lethality_ai.baseline import group_mean_baseline
 from depmap_synthetic_lethality_ai.evaluation import improvement_over_baseline, per_gene_correlation
 
 Y_TRAIN = pd.DataFrame(
@@ -21,13 +21,6 @@ def test_unseen_group_falls_back_to_the_overall_mean():
     predictions = group_mean_baseline(Y_TRAIN, GROUPS_TRAIN, pd.Series(["brain"], index=["T1"]))
     assert predictions.loc["T1", "GENE_A"] == -1.0
     assert not predictions.isna().any().any()
-
-
-def test_subtype_label_is_built_from_the_one_hot_columns():
-    subtypes = pd.DataFrame({"LUAD": [1, 0], "SKCM": [0, 0]}, index=["L1", "L2"])
-    labels = subtype_of(subtypes)
-    assert labels["L1"] == "LUAD"
-    assert labels["L2"] == "none"
 
 
 def test_per_gene_correlation_is_computed_across_cell_lines():
